@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unsqueeze"
+dynamic = ["version"]
+description = "Unsqueeze: desqueeze photos and videos shot with anamorphic lenses (Windows, macOS, Linux)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["Pillow>=10", "customtkinter>=5.2.2,<6"]
+keywords = ["anamorphic", "desqueeze", "ffmpeg", "photography", "video", "immich", "sirui"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Video :: Conversion",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+unsqueeze = "unsqueeze.cli:main"
+
+[project.gui-scripts]
+unsqueeze-gui = "unsqueeze.gui:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "unsqueeze.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+unsqueeze = ["assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

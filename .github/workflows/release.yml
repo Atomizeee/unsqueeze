@@ -1,0 +1,74 @@
+name: Release
+
+# Push a tag like v0.1.0 to build standalone apps for all three platforms
+# and attach them to a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+# Read-only by default; only the final release job may write.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+          - os: macos-latest
+            name: macos-arm64
+          - os: ubuntu-latest
+            name: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install . pyinstaller
+      - name: Build CLI
+        run: pyinstaller --onefile --name unsqueeze --paths src --icon packaging/icon.ico packaging/cli_entry.py
+      - name: Build app (Windows)
+        if: runner.os == 'Windows'
+        run: pyinstaller --onefile --windowed --name Unsqueeze-App --paths src --icon packaging/icon.ico --collect-data unsqueeze --collect-data customtkinter packaging/gui_entry.py
+      - name: Build app (macOS / Linux)
+        if: runner.os != 'Windows'
+        run: pyinstaller --onefile --windowed --name Unsqueeze-App --paths src --icon packaging/icon.png --collect-data unsqueeze --collect-data customtkinter packaging/gui_entry.py
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item README.md, LICENSE, examples\lumix-s9-sirui.toml dist\
+          Compress-Archive -Path dist\* -DestinationPath unsqueeze-${{ matrix.name }}.zip
+      - name: Package (macOS / Linux)
+        if: runner.os != 'Windows'
+        run: |
+          cp README.md LICENSE examples/lumix-s9-sirui.toml dist/
+          cd dist && zip -r -y ../unsqueeze-${{ matrix.name }}.zip . && cd ..
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsqueeze-${{ matrix.name }}
+          path: unsqueeze-${{ matrix.name }}.zip
+
+  release:
+    needs: build
+    permissions:
+      contents: write
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.zip
+          generate_release_notes: true

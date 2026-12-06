@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+*.spec
+.pytest_cache/
+
+# Personal settings may contain an Immich API key. Never commit them.
+config.toml
+*.local.toml
+.env
+
+# Test media
+*.MOV
+*.MP4
+*.RW2
+*.zip
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

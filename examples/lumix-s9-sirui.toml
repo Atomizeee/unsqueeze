@@ -1,0 +1,32 @@
+# Lumix S9 + Sirui Astra 50mm (1.33x) -> Immich
+# Reproduces the original PowerShell workflow:
+#   - only files shot on the S9
+#   - desqueeze anything flagged anamorphic, or shot in 3:2 (open gate / 3:2 photos)
+#   - copy everything else (normal clips, RAW) untouched
+#   - upload the lot to Immich, then clean up
+#
+# Use it with:   unsqueeze --config examples/lumix-s9-sirui.toml
+# Or copy it to the default location (`unsqueeze --help` prints the path)
+# so the CLI and the GUI pick it up automatically.
+#
+# NOTE: with detect = "flag-or-aspect", EVERY 3:2 photo is treated as anamorphic.
+# If you also shoot 3:2 photos with normal lenses, switch the camera to another
+# photo aspect when the Sirui is mounted, or use detect = "flag".
+
+inputs = []                       # empty = auto-detect the SD card
+output = "~/Pictures/AnamorphicImport"
+factor = "1.33"
+detect = "flag-or-aspect"
+aspects = ["3:2"]
+flag_tag = "Anamorphic"
+model = "DC-S9"                   # needs exiftool
+video_method = "remux"            # lossless
+raw = "copy"
+unmatched = "copy"
+
+upload = false                    # turn on, or pass --upload
+immich_url = "http://192.168.1.10:2283"
+# Don't put the API key here if this file lives in a git repo.
+# Set the IMMICH_API_KEY environment variable instead.
+album = "Anamorphic"
+delete_after_upload = true
