@@ -9,7 +9,7 @@ description = "Unsqueeze: desqueeze photos and videos shot with anamorphic lense
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = ["Pillow>=10", "customtkinter>=5.2.2,<6"]
+dependencies = ["Pillow>=10", "customtkinter>=5.2.2,<7"]
 keywords = ["anamorphic", "desqueeze", "ffmpeg", "photography", "video", "immich", "sirui"]
 classifiers = [
     "Programming Language :: Python :: 3",
